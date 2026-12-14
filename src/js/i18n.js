@@ -361,7 +361,8 @@ Object.assign(TXT.de, {
   gfx: 'Grafikqualität', gfxNames: ['Niedrig (720p)', 'Mittel (1080p)', 'Hoch (bis 4K)'],
   abilT: 'Fähigkeiten', abilLocked: 'Gesperrt', abilWhere: 'Besiege ', abilIn: ' in: ', abilUp: 'Verbesserungen', bladeLvl: 'Glutklinge – Stufe ',
   abilDesc: ['Schieß nach vorn, auch in der Luft. Zerbricht rissiges Gestein.', 'Halte dich an Wänden fest und stoße dich ab. Erklimme glatte Schächte.', 'Ein zweiter Sprung mitten in der Luft. Überquere breite Abgründe.', 'Ein Strahl aus Licht. Verbrennt Dornenranken und trifft hart.'],
-  unlocked: 'FÄHIGKEIT ERWACHT'
+  unlocked: 'FÄHIGKEIT ERWACHT',
+  bindHelp: 'Wähle eine Aktion und Spalte, drücke Enter / A und dann die neue Taste oder den Controller-Knopf.'
 });
 Object.assign(TXT.en, {
   binds: 'Key bindings', bindHead: ['Action', 'Key 1', 'Key 2', 'Controller'], bindWait: 'Press a key … (Esc = cancel)',
@@ -370,5 +371,6 @@ Object.assign(TXT.en, {
   gfx: 'Graphics quality', gfxNames: ['Low (720p)', 'Medium (1080p)', 'High (up to 4K)'],
   abilT: 'Abilities', abilLocked: 'Locked', abilWhere: 'Defeat ', abilIn: ' in: ', abilUp: 'Upgrades', bladeLvl: 'Ember Blade – level ',
   abilDesc: ['Shoot forward, even in mid-air. Shatters cracked rock.', 'Cling to walls and push off them. Climb smooth shafts.', 'A second jump in mid-air. Cross wide chasms.', 'A beam of light. Burns thorny vines and hits hard.'],
-  unlocked: 'ABILITY AWAKENED'
+  unlocked: 'ABILITY AWAKENED',
+  bindHelp: 'Pick an action and column, press Enter / A, then the new key or controller button.'
 });

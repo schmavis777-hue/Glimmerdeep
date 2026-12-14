@@ -140,7 +140,7 @@ function titleMenu() {
       { label: () => L().play, act: () => { overlay = 'slots'; ovSel = 0; ovMsg = null; } },
       { label: () => L().echo, act: () => { overlay = 'echo'; ovSel = 0; ovScroll = 0; } },
       { label: () => L().settings, act: () => pushMenu(settingsMenu()) },
-      { label: () => L().controls, act: () => { overlay = 'controls'; } },
+      { label: () => L().controls, act: () => { overlay = 'binds'; ovSel = 0; ovCol = 0; } },
       { label: () => L().quitGame, act: () => window.desktop && window.desktop.quit(), hide: () => !IS_DESKTOP }
     ]
   };
@@ -570,7 +570,7 @@ function pauseMenu() {
       { label: () => L().charmsT, act: () => { menus = []; overlay = 'charms'; ovSel = 0; }, hide: () => !!echoRun },
       { label: () => L().abilT, act: () => { menus = []; overlay = 'abil'; }, hide: () => !!echoRun },
       { label: () => L().settings, act: () => pushMenu(settingsMenu()) },
-      { label: () => L().controls, act: () => { overlay = 'controls'; } },
+      { label: () => L().controls, act: () => { overlay = 'binds'; ovSel = 0; ovCol = 0; } },
       { label: () => echoRun ? L().leaveEcho : L().quitTitle, act: () => { if (!echoRun) saveGame(); toTitle(); } }
     ], back: () => { menus = []; }
   };
@@ -753,7 +753,8 @@ function updateBinds() {
 }
 function drawBinds() {
   ctx.fillStyle = 'rgba(3,3,8,0.96)'; ctx.fillRect(0, 0, VW, VH);
-  txt(L().binds, VW / 2, 40, 28, '#f6e8c8', 'center', SERIF);
+  txt(L().binds, VW / 2, 34, 28, '#f6e8c8', 'center', SERIF);
+  txt(L().bindHelp, VW / 2, 60, 14, 'rgba(240,225,200,0.6)', 'center', SERIF, 'italic');
   const cols = [150, 450, 610, 770], hd = L().bindHead;
   hd.forEach((h, i) => txt(h, cols[i], 82, 14, 'rgba(255,200,140,0.85)', i ? 'center' : 'left'));
   const rows = BIND_ACTIONS.length + 2;
