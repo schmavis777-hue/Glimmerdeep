@@ -56,7 +56,7 @@ function enterRoom(id) {
   applyState(room);
   if (!room.cache) buildCache(room);
   computeLive(room);
-  enemies = []; projs = []; hazards = []; drops = []; parts = []; ghosts = []; boss = null; room.locked = false;
+  enemies = []; projs = []; hazards = []; drops = []; parts = []; ghosts = []; boss = null; room.locked = false; titleCard = null;
   setupBoss();
   if (curZone !== room.z) {
     curZone = room.z; banner = { z: room.z, t: 0 }; amb = [];
@@ -64,6 +64,19 @@ function enterRoom(id) {
     if (!SET.seen.includes(room.z)) { SET.seen.push(room.z); saveSet(); }
   }
   setMusic(room.z);
+  prebuildNeighbours(room);
+}
+let prebuildTimer = null;
+function prebuildNeighbours(rm) {
+  clearTimeout(prebuildTimer);
+  const list = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => link(rm.rx, rm.ry, rm.rx + dx, rm.ry + dy)).map(([dx, dy]) => (rm.rx + dx) + ',' + (rm.ry + dy));
+  const next = () => {
+    if (!list.length || !G || room !== rm) return;
+    const r = getRoom(list.shift());
+    if (!r.cache) { if (G.state[r.id]) applyState(r); buildCache(r); }
+    prebuildTimer = setTimeout(next, 120);
+  };
+  prebuildTimer = setTimeout(next, 400);
 }
 function setupBoss() {
   const bi = room.spc.boss;
@@ -106,7 +119,8 @@ function addShard() {
 function reward(bi) {
   const rw = REWARDS[bi], a = L().rewards[bi];
   switch (rw.t) {
-    case 'ab': G.ab[rw.v] = 1; G.cores++; showModal(L().core + ' (' + G.cores + '/7)', [L().newab + a[1], a[2], a[3]]); sfx('ability'); break;
+    case 'ab': G.ab[rw.v] = 1; G.cores++; sfx('ability'); rumble(0.7, 900);
+      unlockFx = { t: 0, i: ABIL_KEYS.indexOf(rw.v), name: a[1], done: () => showModal(L().core + ' (' + G.cores + '/7)', [L().newab + a[1], a[2], a[3]]) }; break;
     case 'up': G.up[rw.v] = 1; G.cores++; showModal(L().core + ' (' + G.cores + '/7)', [L().upgrade + a[1], a[2]]); sfx('ability'); break;
     case 'end': spawnUrlicht(); showModal(L().final_t, L().final); break;
     case 'blade': G.blade++; showModal(L().rw_blade, [L().rw_bladeD]); sfx('ability'); break;
@@ -135,7 +149,7 @@ function respawn() {
   player.hp = maxHp(); player.glut = 0; player.inv = 60; mode = 'play';
 }
 function toTitle() {
-  mode = 'title'; menus = []; overlay = null; echoRun = null; boss = null; amb = []; modal = null; banner = null; titleCard = null; G = null;
+  mode = 'title'; menus = []; overlay = null; echoRun = null; unlockFx = null; boss = null; amb = []; modal = null; banner = null; titleCard = null; G = null;
   setMusic('T');
 }
 
@@ -212,12 +226,15 @@ function updateGates() {
   if (room.pit && !G.ab.double && ((!room.pitL && pcx > 460) || (room.pitL && pcx < 500))) hint = L().hint_pit;
 }
 function updatePlay() {
+  if (unlockFx) { unlockFx.t++; updateParts(); if (unlockFx.t === 40) sfx('roar'); if (unlockFx.t > 175) { const d = unlockFx.done; unlockFx = null; d(); } return; }
   if (modal) { if (modal.t > 25 && (inp.p.enter || inp.p.jump || inp.p.attack)) { const cb = modal.cb; modal = null; sfx('menu'); if (cb) cb(); } return; }
   if (overlay) {
     if (overlay === 'map') { if (inp.p.map || inp.p.pause || inp.p.dash) overlay = null; }
     else if (overlay === 'charms') updateCharms();
     else if (overlay === 'shop' || overlay === 'carto') updateShop();
     else if (overlay === 'controls') { if (inp.p.pause || inp.p.dash || inp.p.enter) overlay = null; }
+    else if (overlay === 'binds') updateBinds();
+    else if (overlay === 'abil') { if (inp.p.pause || inp.p.dash || inp.p.enter || inp.p.jump) overlay = null; }
     return;
   }
   if (menus.length) { menuInput(topMenu()); return; }
@@ -252,6 +269,7 @@ function step() {
     else if (overlay === 'slots' || overlay === 'mode') updateSlots();
     else if (overlay === 'echo') updateEchoMenu();
     else if (overlay === 'controls') { if (inp.p.pause || inp.p.dash || inp.p.enter) overlay = null; }
+    else if (overlay === 'binds') updateBinds();
     else if (menus.length) menuInput(topMenu());
   } else if (mode === 'prolog') updateProlog();
   else if (mode === 'play') { updatePlay(); updateParts(); }
@@ -263,19 +281,21 @@ function step() {
 // ----- Zeichnen -----
 function drawWorld() {
   const zb = getZB(room.z), px = player.x + player.w / 2;
-  ctx.drawImage(zb.bg, 0, 0);
-  ctx.drawImage(zb.far, -40 - (px - 480) * 0.04, 0);
-  ctx.drawImage(zb.mid, -40 - (px - 480) * 0.09, 0);
+  dI(zb.bg, 0, 0);
+  dI(zb.far, -40 - (px - 480) * 0.04, 0);
+  dI(zb.mid, -40 - (px - 480) * 0.09, 0);
   if (!room.cache) buildCache(room);
-  ctx.drawImage(room.cache, 0, 0);
+  dI(room.cache, 0, 0);
   drawLiveTiles(); drawObjects(); drawHazards();
   for (const e of enemies) drawEnemy(e);
   drawBoss(boss);
   drawPlayer(); drawProjs(); drawDrops(); drawParts(); drawAmb();
   drawLighting();
+  dI(zb.fore, -80 - (px - 480) * 0.16, 0);
 }
 function render() {
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.setTransform(RS, 0, 0, RS, 0, 0);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, VH);
   if (mode === 'title') {
@@ -283,6 +303,7 @@ function render() {
     if (overlay === 'slots' || overlay === 'mode') drawSlots();
     else if (overlay === 'echo') drawEchoMenu();
     else if (overlay === 'controls') drawControls();
+    else if (overlay === 'binds') drawBinds();
     drawModal();
     return;
   }
@@ -291,7 +312,7 @@ function render() {
   const s = SET.shake ? shake : 0;
   ctx.save(); ctx.translate((R() - 0.5) * s, (R() - 0.5) * s); drawWorld(); ctx.restore();
   if (flashRed > 0) { ctx.fillStyle = 'rgba(255,40,30,' + flashRed / 50 + ')'; ctx.fillRect(0, 0, VW, VH); }
-  drawHUD(); drawBanners();
+  drawHUD(); drawBanners(); drawUnlockFx();
   if (mode === 'dead') {
     const k = clamp(deathT / 80, 0, 1);
     ctx.fillStyle = 'rgba(0,0,0,' + k + ')'; ctx.fillRect(0, 0, VW, VH);
@@ -301,6 +322,8 @@ function render() {
   else if (overlay === 'charms') drawCharms();
   else if (overlay === 'shop' || overlay === 'carto') drawShop();
   else if (overlay === 'controls') drawControls();
+  else if (overlay === 'binds') drawBinds();
+  else if (overlay === 'abil') drawAbil();
   else if (menus.length) { ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, VW, VH); drawMenu(topMenu(), VW / 2, 210); }
   drawModal();
 }
@@ -314,6 +337,7 @@ function frame(now) {
   try { render(); } catch (e) { console.error(e); }
   requestAnimationFrame(frame);
 }
+applyRes(); if (!lightCv) buildScreenFx();
 setMusic('T');
 requestAnimationFrame(frame);
 cv.focus();

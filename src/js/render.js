@@ -4,14 +4,14 @@ function getZB(k) { if (!zoneBgs[k]) zoneBgs[k] = buildZoneBg(k); return zoneBgs
 
 function buildZoneBg(k) {
   const Z = ZONES[k], rnd = mulberry(Z.i * 7777 + 3), FW = VW + 80;
-  const bg = mk(VW, VH), b = bg.getContext('2d');
+  const bg = mk(VW, VH), b = bg.g;
   let gr = b.createLinearGradient(0, 0, 0, VH);
   gr.addColorStop(0, Z.bg2); gr.addColorStop(0.5, Z.bg1); gr.addColorStop(1, Z.bg2);
   b.fillStyle = gr; b.fillRect(0, 0, VW, VH);
   const rg = b.createRadialGradient(VW / 2, VH * 0.55, 10, VW / 2, VH * 0.55, VW * 0.6);
   rg.addColorStop(0, hexA(Z.edge, 0.12)); rg.addColorStop(1, 'rgba(0,0,0,0)');
   b.fillStyle = rg; b.fillRect(0, 0, VW, VH);
-  const far = mk(FW, VH), f = far.getContext('2d'), mid = mk(FW, VH), m = mid.getContext('2d');
+  const far = mk(FW, VH), f = far.g, mid = mk(FW, VH), m = mid.g;
   const farC = hexA(Z.far, 0.95), midC = hexA(Z.rock, 0.6);
   f.fillStyle = farC; f.strokeStyle = farC; m.fillStyle = midC; m.strokeStyle = midC;
 
@@ -129,41 +129,126 @@ function buildZoneBg(k) {
   const fog = f.createLinearGradient(0, VH * 0.6, 0, VH);
   fog.addColorStop(0, 'rgba(0,0,0,0)'); fog.addColorStop(1, hexA(Z.edge, 0.07));
   f.fillStyle = fog; f.fillRect(0, 0, FW, VH);
-  return { bg, far, mid };
+  // Tiefenunschärfe für die ferne Ebene
+  const farB = mk(FW, VH);
+  farB.g.save(); farB.g.setTransform(1, 0, 0, 1, 0, 0); farB.g.filter = 'blur(' + (2.2 * RS) + 'px)'; farB.g.drawImage(far, 0, 0); farB.g.restore();
+  // Lichtstrahlen
+  b.save(); b.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 5; i++) {
+    const x = rnd() * VW, w = 40 + rnd() * 90, sk = 120 + rnd() * 160;
+    const gr2 = b.createLinearGradient(0, 0, 0, VH); gr2.addColorStop(0, hexA(Z.accent, 0.07)); gr2.addColorStop(1, hexA(Z.accent, 0));
+    b.fillStyle = gr2; b.beginPath(); b.moveTo(x, 0); b.lineTo(x + w, 0); b.lineTo(x + w + sk, VH); b.lineTo(x + sk, VH); b.fill();
+  }
+  b.restore();
+  // Vordergrund-Silhouetten (unscharf, bewegen sich schneller)
+  const fore = mk(FW + 80, VH), fg = fore.g;
+  fg.fillStyle = hexA(Z.deep, 0.97);
+  for (let i = 0; i < 7; i++) {
+    const x = rnd() * (FW + 80), w = 60 + rnd() * 140, bottom = rnd() < 0.65;
+    const y0 = bottom ? VH + 10 : -10, h = (bottom ? 50 : 34) + rnd() * 40;
+    fg.beginPath(); fg.moveTo(x - w / 2, y0);
+    for (let k = 0; k <= 8; k++) { const t = k / 8; fg.lineTo(x - w / 2 + w * t + (rnd() - 0.5) * 18, y0 + (bottom ? -1 : 1) * h * Math.sin(t * Math.PI) * (0.6 + rnd() * 0.5)); }
+    fg.lineTo(x + w / 2, y0); fg.fill();
+    if (k_fronds(k)) { fg.strokeStyle = hexA(Z.deep, 0.95); fg.lineWidth = 3; for (let j = 0; j < 4; j++) { const sx = x + (rnd() - 0.5) * w * 0.6; fg.beginPath(); fg.moveTo(sx, y0); fg.quadraticCurveTo(sx + (rnd() - 0.5) * 50, y0 + (bottom ? -1 : 1) * 50, sx + (rnd() - 0.5) * 80, y0 + (bottom ? -1 : 1) * (70 + rnd() * 50)); fg.stroke(); } }
+  }
+  const foreB = mk(FW + 80, VH);
+  foreB.g.save(); foreB.g.setTransform(1, 0, 0, 1, 0, 0); foreB.g.filter = 'blur(' + (3 * RS) + 'px)'; foreB.g.drawImage(fore, 0, 0); foreB.g.restore();
+  return { bg, far: farB, mid, fore: foreB };
 }
+function k_fronds(k) { return k === 'A' || k === 'B' || k === 'M' || k === 'C'; }
 
 // ----- Raum-Cache (Felsen, Plattformen, Stacheln, Deko) -----
 const cacheOrder = [];
+const zoneTex = {};
+function rockTexture(k) {
+  if (zoneTex[k]) return zoneTex[k];
+  const Z = ZONES[k], rnd = mulberry(ZONES[k].i * 313 + 9), S = 256;
+  const t = mk(S, S), g = t.g;
+  g.fillStyle = Z.rock; g.fillRect(0, 0, S, S);
+  // weiche Flecken (wiederholt an den Rändern für nahtlose Kacheln)
+  const blob = (x, y, r, c) => { for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) { const gr = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r); gr.addColorStop(0, c); gr.addColorStop(1, hexA(Z.rock, 0)); g.fillStyle = gr; g.fillRect(x + dx - r, y + dy - r, r * 2, r * 2); } };
+  for (let i = 0; i < 26; i++) blob(rnd() * S, rnd() * S, 18 + rnd() * 50, hexA(rnd() < 0.5 ? Z.rock2 : Z.deep, 0.22 + rnd() * 0.2));
+  // Gesteinsschichten
+  g.strokeStyle = hexA(Z.deep, 0.35); g.lineWidth = 1.2;
+  for (let i = 0; i < 7; i++) { const y = rnd() * S; g.beginPath(); for (let x = -4; x <= S + 4; x += 8) g.lineTo(x, y + Math.sin(x * 0.05 + i) * 4); g.stroke(); }
+  // Risse
+  g.strokeStyle = hexA('#000000', 0.35); g.lineWidth = 0.9;
+  for (let i = 0; i < 9; i++) { let x = rnd() * S, y = rnd() * S; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 4; j++) { x += (rnd() - 0.5) * 26; y += rnd() * 16; g.lineTo(x, y); } g.stroke(); }
+  // Körnung
+  for (let i = 0; i < 700; i++) { g.fillStyle = rnd() < 0.5 ? hexA('#ffffff', 0.035) : hexA('#000000', 0.08); g.fillRect(rnd() * S, rnd() * S, 1 + rnd() * 1.5, 1 + rnd() * 1.5); }
+  zoneTex[k] = t;
+  return t;
+}
+function devCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function remapAlpha(c, lo, hi) {
+  const g = c.getContext('2d'), id = g.getImageData(0, 0, c.width, c.height), d = id.data, k = 255 / (hi - lo);
+  for (let i = 3; i < d.length; i += 4) { const a = d[i]; d[i] = a <= lo ? 0 : a >= hi ? 255 : (a - lo) * k; }
+  g.putImageData(id, 0, 0);
+}
+function tinted(src, col, alpha) {
+  const c = devCanvas(src.width, src.height), g = c.getContext('2d');
+  g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-in'; g.globalAlpha = alpha; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+function shiftedDiff(src, dx, dy) {
+  const c = devCanvas(src.width, src.height), g = c.getContext('2d');
+  g.drawImage(src, 0, 0); g.globalCompositeOperation = 'destination-out'; g.drawImage(src, dx, dy);
+  return c;
+}
+// Weiche, organische Felsformen statt eckiger Kacheln
+function buildTerrain(rm, Z, rnd) {
+  const ms = Math.min(RS, 2), W1 = Math.round(VW * ms), H1 = Math.round(VH * ms);
+  const m = devCanvas(W1, H1), mg = m.getContext('2d');
+  mg.setTransform(ms, 0, 0, ms, 0, 0); mg.fillStyle = '#000';
+  const S = (x, y) => { if (x < 0 || x >= W || y < 0 || y >= H) return true; return rm.g[y][x] === '#'; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (rm.g[y][x] !== '#') continue;
+    const ex = x === 0 ? 30 : 0, ey = y === 0 ? 30 : 0, ex2 = x === W - 1 ? 30 : 0, ey2 = y === H - 1 ? 30 : 0;
+    mg.fillRect(x * T - 0.5 - ex, y * T - 0.5 - ey, T + 1 + ex + ex2, T + 1 + ey + ey2);
+    // kleine Unebenheiten an freien Kanten
+    if (!S(x, y - 1)) for (let k = 0; k < 2; k++) { mg.beginPath(); mg.arc(x * T + rnd() * T, y * T + 3, 2 + rnd() * 3, 0, Math.PI * 2); mg.fill(); }
+    if (!S(x, y + 1) && rnd() < 0.35) { mg.beginPath(); mg.moveTo(x * T + 4, y * T + T - 2); mg.lineTo(x * T + 10, y * T + T + 4 + rnd() * 5); mg.lineTo(x * T + 16, y * T + T - 2); mg.fill(); }
+    if (!S(x - 1, y) && rnd() < 0.5) { mg.beginPath(); mg.arc(x * T + 2, y * T + rnd() * T, 2 + rnd() * 2.5, 0, Math.PI * 2); mg.fill(); }
+    if (!S(x + 1, y) && rnd() < 0.5) { mg.beginPath(); mg.arc(x * T + T - 2, y * T + rnd() * T, 2 + rnd() * 2.5, 0, Math.PI * 2); mg.fill(); }
+  }
+  const b = devCanvas(W1, H1), bgc = b.getContext('2d');
+  bgc.filter = 'blur(' + (4.5 * ms) + 'px)'; bgc.drawImage(m, 0, 0); bgc.filter = 'none';
+  remapAlpha(b, 104, 150);
+  // Tiefe im Inneren
+  const dpc = devCanvas(W1, H1), dg = dpc.getContext('2d');
+  dg.filter = 'blur(' + (16 * ms) + 'px)'; dg.drawImage(b, 0, 0); dg.filter = 'none';
+  remapAlpha(dpc, 150, 245);
+  const deep = tinted(dpc, Z.deep, 0.92);
+  const topRim = tinted(shiftedDiff(b, 0, 3 * ms), Z.rock2, 1);
+  const topGlow = tinted(shiftedDiff(b, 0, 10 * ms), Z.rock2, 0.35);
+  const botShade = tinted(shiftedDiff(b, 0, -6 * ms), '#000000', 0.5);
+  const sideL = tinted(shiftedDiff(b, 2 * ms, 0), Z.rock2, 0.35);
+  const sideR = tinted(shiftedDiff(b, -2 * ms, 0), '#000000', 0.3);
+  const edgeLine = tinted(shiftedDiff(b, 0, 1.2 * ms), Z.edge, 0.55);
+  // zusammensetzen in voller Auflösung
+  const t = mk(VW, VH), tg = t.g;
+  tg.save(); tg.setTransform(1, 0, 0, 1, 0, 0); tg.imageSmoothingEnabled = true; tg.imageSmoothingQuality = 'high';
+  const DW = t.width, DH = t.height;
+  tg.drawImage(b, 0, 0, DW, DH);
+  tg.globalCompositeOperation = 'source-in';
+  tg.fillStyle = tg.createPattern(rockTexture(rm.z), 'repeat'); tg.fillRect(0, 0, DW, DH);
+  tg.globalCompositeOperation = 'source-atop';
+  for (const l of [deep, topGlow, sideL, sideR, botShade, topRim, edgeLine]) tg.drawImage(l, 0, 0, DW, DH);
+  tg.restore();
+  return t;
+}
 function buildCache(rm) {
-  const c = mk(VW, VH), g = c.getContext('2d'), Z = ZONES[rm.z];
+  const c = mk(VW, VH), g = c.g, Z = ZONES[rm.z];
   const rnd = mulberry(rm.rx * 31 + rm.ry * 977 + 5 + rm.zi * 13);
   const G2 = rm.g;
   rm.lights = [];
   const S = (x, y) => { if (x < 0 || x >= W || y < 0 || y >= H) return true; return G2[y][x] === '#'; };
   bgProps(g, rm, Z, rnd);
+  g.drawImage(buildTerrain(rm, Z, mulberry(rm.rx * 17 + rm.ry * 131 + 3)), 0, 0, VW, VH);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     if (G2[y][x] !== '#') continue;
-    const deep = S(x - 1, y) && S(x + 1, y) && S(x, y - 1) && S(x, y + 1) && S(x - 1, y - 1) && S(x + 1, y - 1) && S(x - 1, y + 1) && S(x + 1, y + 1);
-    g.fillStyle = deep ? Z.deep : Z.rock;
-    g.fillRect(x * T, y * T, T, T);
-    if (!deep) {
-      g.fillStyle = hexA(Z.rock2, 0.3);
-      for (let k = 0; k < 2; k++) g.fillRect(x * T + rnd() * 16, y * T + rnd() * 16, 2 + rnd() * 3, 2 + rnd() * 2);
-      g.fillStyle = hexA('#000000', 0.18);
-      g.fillRect(x * T + rnd() * 16, y * T + rnd() * 16, 3, 2);
-    }
-  }
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    if (G2[y][x] !== '#') continue;
-    if (!S(x, y - 1)) {
-      g.fillStyle = Z.rock;
-      for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(x * T + rnd() * T, y * T + 1, 4 + rnd() * 5, 2 + rnd() * 2.5, 0, 0, Math.PI * 2); g.fill(); }
-      g.fillStyle = Z.rock2; g.fillRect(x * T, y * T, T, 3);
-      topDeco(g, x * T, y * T, Z, rnd, rm);
-    }
-    if (!S(x, y + 1)) { g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(x * T, y * T + T - 4, T, 4); bottomDeco(g, x * T, y * T + T, Z, rnd, rm); }
-    if (!S(x - 1, y)) { g.fillStyle = hexA(Z.rock2, 0.55); g.fillRect(x * T, y * T, 2, T); }
-    if (!S(x + 1, y)) { g.fillStyle = hexA(Z.rock2, 0.35); g.fillRect(x * T + T - 2, y * T, 2, T); }
+    if (!S(x, y - 1)) topDeco(g, x * T, y * T, Z, rnd, rm);
+    if (!S(x, y + 1)) bottomDeco(g, x * T, y * T + T, Z, rnd, rm);
   }
   for (let y = 0; y < H; y++) {
     let x = 0;
@@ -172,10 +257,10 @@ function buildCache(rm) {
       else x++;
     }
   }
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (G2[y][x] === '^') drawSpikes(g, x * T, y * T, Z);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (G2[y][x] === '^') drawSpikes(g, x * T, y * T, Z, rnd);
   rm.cache = c;
   cacheOrder.push(rm);
-  if (cacheOrder.length > 10) { const old = cacheOrder.shift(); if (old !== rm) old.cache = null; }
+  while (cacheOrder.length > 8) { const old = cacheOrder.shift(); if (old === rm || (typeof room !== 'undefined' && old === room)) { cacheOrder.push(old); if (cacheOrder.length <= 9) break; } else old.cache = null; }
 }
 
 function bgProps(g, rm, Z, rnd) {
@@ -255,9 +340,13 @@ function topDeco(g, x, y, Z, rnd, rm) {
 
 function bottomDeco(g, x, y, Z, rnd, rm) {
   switch (rm.z) {
-    case 'A': case 'B':
-      g.strokeStyle = rm.z === 'A' ? hexA('#3a2e2a', 0.9) : hexA(Z.accent, 0.45); g.lineWidth = 1.2;
-      for (let k = 0; k < 2; k++) { if (rnd() < 0.5) continue; const gx = x + rnd() * T, h = 4 + rnd() * 14; g.beginPath(); g.moveTo(gx, y); g.quadraticCurveTo(gx + 3, y + h / 2, gx - 1, y + h); g.stroke(); }
+    case 'A': case 'B': case 'M':
+      if (rnd() < 0.3) {
+        g.strokeStyle = rm.z === 'A' ? hexA('#1e1714', 0.95) : hexA(rm.z === 'B' ? Z.accent : Z.edge, 0.35); g.lineWidth = 0.9 + rnd();
+        const gx = x + rnd() * T, h = 10 + rnd() * 34, sw = (rnd() - 0.5) * 10;
+        g.beginPath(); g.moveTo(gx, y - 2); g.bezierCurveTo(gx + sw, y + h * 0.35, gx - sw, y + h * 0.7, gx + sw * 0.5, y + h); g.stroke();
+        if (rm.z === 'B' && rnd() < 0.4) { g.fillStyle = hexA(Z.edge, 0.7); circ(g, gx + sw * 0.5, y + h, 1.8); }
+      }
       break;
     case 'F':
       g.fillStyle = hexA('#dff2ff', 0.85);
@@ -278,27 +367,34 @@ function bottomDeco(g, x, y, Z, rnd, rm) {
 }
 
 function drawPlat(g, x, y, w, Z, rnd, rm) {
-  g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(x + 2, y + 8, w - 4, 4);
-  g.fillStyle = Z.rock2; g.fillRect(x, y, w, 8);
-  g.fillStyle = Z.rock; g.fillRect(x, y + 5, w, 3);
-  g.fillStyle = hexA(Z.edge, 0.75); g.fillRect(x, y, w, 2);
-  if (rm.z === 'U') { g.fillStyle = hexA(Z.edge, 0.6); for (let i = x + 6; i < x + w - 4; i += 14) circ(g, i, y + 4, 1.5);
-    g.strokeStyle = hexA(Z.rock2, 0.7); g.lineWidth = 2; g.beginPath(); g.moveTo(x + 6, y); g.lineTo(x + 6, y - 30); g.moveTo(x + w - 6, y); g.lineTo(x + w - 6, y - 30); g.stroke(); }
-  else if (rm.z === 'N') { g.fillStyle = hexA(Z.edge, 0.25); for (let i = x; i < x + w; i += 10) g.fillRect(i + 2, y + 3, 6, 1); }
-  else if (rm.z === 'B' || rm.z === 'A') { g.strokeStyle = rm.z === 'B' ? hexA(Z.accent, 0.6) : hexA('#3a2e2a', 0.9); g.lineWidth = 1;
-    for (let i = 0; i < w / 10; i++) { const gx = x + rnd() * w; g.beginPath(); g.moveTo(gx, y + 8); g.lineTo(gx + (rnd() - 0.5) * 4, y + 12 + rnd() * 10); g.stroke(); } }
-  else if (rm.z === 'F') { g.fillStyle = '#e8f4ff'; g.fillRect(x, y - 2, w, 3); }
-  else if (rm.z === 'C') { g.fillStyle = hexA(Z.edge, 0.15); g.fillRect(x, y + 10, w, 2); }
+  g.save();
+  // Schatten
+  const sh = g.createLinearGradient(0, y + 6, 0, y + 22); sh.addColorStop(0, 'rgba(0,0,0,0.45)'); sh.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = sh; g.fillRect(x + 4, y + 6, w - 8, 16);
+  // Körper mit abgerundeten Enden
+  const body = g.createLinearGradient(0, y, 0, y + 10); body.addColorStop(0, Z.rock2); body.addColorStop(1, Z.rock);
+  g.fillStyle = body;
+  g.beginPath(); g.moveTo(x + 4, y); g.lineTo(x + w - 4, y); g.quadraticCurveTo(x + w, y, x + w, y + 4); g.lineTo(x + w - 6, y + 10); g.lineTo(x + 6, y + 10); g.lineTo(x, y + 4); g.quadraticCurveTo(x, y, x + 4, y); g.fill();
+  g.fillStyle = hexA(Z.edge, 0.8); g.fillRect(x + 3, y, w - 6, 1.6);
+  g.fillStyle = hexA('#ffffff', 0.08); g.fillRect(x + 3, y + 2, w - 6, 2);
+  g.globalAlpha = 0.25; g.drawImage(rockTexture(rm.z), 0, 0, 40, 10, x, y + 3, w, 6); g.globalAlpha = 1;
+  if (rm.z === 'U') { g.fillStyle = hexA(Z.edge, 0.7); for (let i = x + 7; i < x + w - 5; i += 13) circ(g, i, y + 5, 1.4);
+    g.strokeStyle = hexA(Z.rock2, 0.8); g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + 8, y); g.lineTo(x + 8, y - 40); g.moveTo(x + w - 8, y); g.lineTo(x + w - 8, y - 40); g.stroke(); }
+  else if (rm.z === 'B' || rm.z === 'A' || rm.z === 'M') { g.strokeStyle = rm.z === 'B' ? hexA(Z.accent, 0.6) : hexA(rm.z === 'M' ? Z.edge : '#3a2e2a', 0.8); g.lineWidth = 1;
+    g.globalAlpha = 0.6; for (let i = 0; i < w / 18; i++) { const gx = x + 6 + rnd() * (w - 12), h = 6 + rnd() * 16; g.beginPath(); g.moveTo(gx, y + 9); g.bezierCurveTo(gx + 3, y + 9 + h * 0.4, gx - 3, y + 9 + h * 0.7, gx + (rnd() - 0.5) * 4, y + 9 + h); g.stroke(); } g.globalAlpha = 1; }
+  else if (rm.z === 'F' || rm.z === 'W') { g.fillStyle = '#eef8ff'; g.beginPath(); g.ellipse(x + w / 2, y, w / 2 - 2, 3, 0, Math.PI, 0); g.fill(); }
+  else if (rm.z === 'C') { g.fillStyle = hexA(Z.edge, 0.12); g.fillRect(x, y + 14, w, 2); }
+  g.restore();
 }
 
-function drawSpikes(g, x, y, Z) {
-  const col = { A: '#d8c8b8', U: '#c8b08a', N: '#c8d2ff', B: '#ffd0e8', C: '#c8fff4', F: '#eaf6ff', Y: '#f2dcae', H: '#ffe0f0', W: '#ffffff', M: '#cfd8c0', O: '#ff80c0', E: '#d8d0ff' }[Object.keys(ZONES).find(k => ZONES[k] === Z)] || '#ddd';
+function drawSpikes(g, x, y, Z, rnd) {
+  const col = Z.accent;
   for (let i = 0; i < 3; i++) {
-    const bx = x + 1 + i * 6;
-    g.fillStyle = 'rgba(0,0,0,0.6)';
-    g.beginPath(); g.moveTo(bx - 0.5, y + T); g.lineTo(bx + 3, y + 7); g.lineTo(bx + 6.5, y + T); g.fill();
-    g.fillStyle = col;
-    g.beginPath(); g.moveTo(bx, y + T); g.lineTo(bx + 3, y + 8); g.lineTo(bx + 6, y + T); g.fill();
+    const bx = x + 1 + i * 6, h = 10 + (rnd ? rnd() * 4 : 2), tip = bx + 3 + (rnd ? (rnd() - 0.5) * 2 : 0);
+    const gr = g.createLinearGradient(0, y + T - h, 0, y + T); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, col); gr.addColorStop(1, hexA(Z.deep, 1));
+    g.fillStyle = 'rgba(0,0,0,0.5)'; g.beginPath(); g.moveTo(bx - 0.8, y + T); g.lineTo(tip, y + T - h - 1); g.lineTo(bx + 6.8, y + T); g.fill();
+    g.fillStyle = gr; g.beginPath(); g.moveTo(bx, y + T); g.lineTo(tip, y + T - h); g.lineTo(bx + 6, y + T); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(tip, y + T - h); g.lineTo(bx + 1.5, y + T); g.stroke();
   }
 }
 
@@ -353,12 +449,17 @@ function drawObjects() {
   for (const o of room.objs) {
     if (o.type === 'shrine') {
       const x = o.x, y = o.y;
-      ctx.fillStyle = Z.rock2;
-      ctx.beginPath(); ctx.moveTo(x - 18, y); ctx.lineTo(x - 12, y - 22); ctx.lineTo(x + 12, y - 22); ctx.lineTo(x + 18, y); ctx.fill();
-      ctx.fillStyle = Z.rock; ctx.fillRect(x - 14, y - 26, 28, 5);
-      ctx.fillStyle = hexA(Z.edge, 0.6); ctx.fillRect(x - 8, y - 15, 16, 2);
-      ctx.fillStyle = '#1a1410'; ctx.beginPath(); ctx.ellipse(x, y - 28, 12, 4, 0, 0, Math.PI); ctx.fill();
-      drawFlame(x, y - 30, 10 + Math.sin(time * 0.1) * 1.5, '#ffb050');
+      const sg = ctx.createLinearGradient(x - 20, y - 30, x + 20, y); sg.addColorStop(0, mixHex(Z.rock2, '#ffffff', 0.15)); sg.addColorStop(1, Z.deep);
+      ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(x, y, 26, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.moveTo(x - 22, y); ctx.lineTo(x - 18, y - 6); ctx.lineTo(x - 11, y - 8); ctx.lineTo(x - 9, y - 24); ctx.lineTo(x + 9, y - 24); ctx.lineTo(x + 11, y - 8); ctx.lineTo(x + 18, y - 6); ctx.lineTo(x + 22, y); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = hexA(Z.edge, 0.45); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 9, y - 24); ctx.lineTo(x + 9, y - 24); ctx.stroke();
+      ctx.strokeStyle = hexA('#ffcf7a', 0.35 + Math.sin(time * 0.05) * 0.15); ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(x, y - 15, 4.5, 0, Math.PI * 2); ctx.moveTo(x, y - 21); ctx.lineTo(x, y - 9); ctx.stroke();
+      const bw = ctx.createLinearGradient(0, y - 32, 0, y - 24); bw.addColorStop(0, '#5a4630'); bw.addColorStop(1, '#1a120a');
+      ctx.fillStyle = bw; ctx.beginPath(); ctx.moveTo(x - 15, y - 31); ctx.quadraticCurveTo(x, y - 20, x + 15, y - 31); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffcf7a'; ctx.fillRect(x - 15, y - 31.5, 30, 1.2);
+      drawFlame(x, y - 31, 12 + Math.sin(time * 0.1) * 1.5, '#ffb050');
     } else if (o.type === 'lore') {
       const x = o.x, y = o.y;
       ctx.fillStyle = Z.rock2;
@@ -483,9 +584,21 @@ function drawAmb() {
 }
 
 // ----- Licht -----
-const lightCv = mk(VW, VH), lctx = lightCv.getContext('2d');
-const vig = mk(VW, VH);
-{ const g = vig.getContext('2d'); const r = g.createRadialGradient(VW / 2, VH / 2, VH * 0.35, VW / 2, VH / 2, VW * 0.66); r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(0,0,0,0.55)'); g.fillStyle = r; g.fillRect(0, 0, VW, VH); }
+let lightCv, lctx, vig;
+function buildScreenFx() {
+  lightCv = mk(VW, VH, Math.max(1, RS / 2)); lctx = lightCv.g;
+  vig = mk(VW, VH, 1);
+  const g = vig.g, r = g.createRadialGradient(VW / 2, VH / 2, VH * 0.35, VW / 2, VH / 2, VW * 0.66);
+  r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(0,0,0,0.55)'); g.fillStyle = r; g.fillRect(0, 0, VW, VH);
+}
+function onResChange() {
+  for (const k in zoneBgs) delete zoneBgs[k];
+  for (const k in zoneTex) delete zoneTex[k];
+  for (const rm of cacheOrder) rm.cache = null;
+  cacheOrder.length = 0;
+  if (typeof room !== 'undefined' && room) room.cache = null;
+  buildScreenFx();
+}
 
 function drawLighting(extra) {
   const Z = ZONES[room.z], p = player;
@@ -514,7 +627,7 @@ function drawLighting(extra) {
   if (boss && !boss.pending) Lt(boss.x + boss.w / 2, boss.y + boss.h / 2, 170, 0.75);
   for (const e of enemies) Lt(e.x + e.w / 2, e.y + e.h / 2, 46, 0.4);
   if (extra) extra(Lt);
-  ctx.drawImage(lightCv, 0, 0);
+  dI(lightCv, 0, 0);
   // farbiges Glühen
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const gg = ctx.createRadialGradient(pcx, pcy - 10, 0, pcx, pcy - 10, 120);
@@ -526,5 +639,5 @@ function drawLighting(extra) {
     ctx.fillStyle = g2; ctx.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2);
   }
   ctx.restore();
-  ctx.drawImage(vig, 0, 0);
+  dI(vig, 0, 0);
 }

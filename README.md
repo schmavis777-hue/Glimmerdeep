@@ -19,7 +19,11 @@ A dark, atmospheric 2D action platformer in the metroidvania style, built as a W
 - **Customisable title screen:** Choose the background region and your spark's colour.
 - **Languages:** German and English, switchable at any time.
 - **Controls:** Full controller support with rumble, plus keyboard.
-- **Graphics and sound:** Everything is drawn procedurally, so no image files are needed. All music and sound effects are synthesised live.
+- **Graphics up to 4K:** Everything is drawn at your screen's full resolution, up to 3840×2160. Rocks have soft, organic shapes, and there's depth-of-field, light shafts and blurred foreground silhouettes. You choose the quality in the settings: Low, Medium or High.
+- **New hero:** Ember wears a hood with a glowing tip, plus a cape and scarf with cloth physics. There's also a run animation, a visible ember blade and a pulsing core.
+- **Fully rebindable controls:** Under Settings → Key bindings you map every action to two keys and a controller button.
+- **Abilities to unlock:** You start without dash, wall grip, double jump and Light Strike. Each one comes from a Warden, with its own unlock sequence. The "Abilities" page in the pause menu shows what's still missing and where to find it.
+- **Sound:** All music and sound effects are synthesised live, so no audio files are needed.
 
 ## What you need to install
 
@@ -88,6 +92,17 @@ build/icon.png         App icon
 src/index.html         Game page
 src/js/                Game code (world, rendering, entities, bosses, UI, audio, input, translations)
 ```
+
+## Troubleshooting
+
+**"self-signed certificate in certificate chain" during `npm install`**
+Your network (school, company or antivirus) inspects encrypted traffic with its own certificate. `start.bat` therefore makes Node.js use the Windows certificate store automatically (Node.js 22.15 / 23.8 or newer). Run `start.bat` first so everything gets installed, then `build.bat`. If it still fails, build once on another network, for example at home or over a phone hotspot.
+
+**"EPERM: operation not permitted"**
+Delete the `node_modules` folder by hand and run `build.bat` again. If that doesn't help, move the project out of "Downloads" into a simple folder like `C:\Games\Glimmerdeep`.
+
+**The game stutters**
+Set graphics quality to "Medium" or "Low" in the settings.
 
 ## Save data
 

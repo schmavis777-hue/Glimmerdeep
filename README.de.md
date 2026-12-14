@@ -19,7 +19,11 @@ Ein düsteres, atmosphärisches 2D-Action-Jump'n'Run im Metroidvania-Stil, gebau
 - **Anpassbarer Startbildschirm:** Du wählst das Hintergrund-Gebiet und die Farbe deines Funken.
 - **Sprachen:** Deutsch und Englisch, jederzeit umschaltbar.
 - **Steuerung:** Volle Controller-Unterstützung mit Vibration, dazu Tastatur.
-- **Grafik und Sound:** Alles wird prozedural gezeichnet, es braucht also keine Bilddateien. Musik und Soundeffekte werden live synthetisiert.
+- **Grafik bis 4K:** Alles wird in der vollen Auflösung deines Bildschirms gezeichnet, bis 3840×2160. Felsen haben weiche, organische Formen, es gibt Tiefenunschärfe, Lichtstrahlen und unscharfe Vordergrund-Silhouetten. In den Einstellungen wählst du die Qualität: Niedrig, Mittel oder Hoch.
+- **Neue Spielfigur:** Funke trägt eine Kapuze mit Glut an der Spitze und einen Umhang und Schal mit Stoff-Physik. Dazu kommen Laufanimation, sichtbare Glutklinge und ein pulsierender Glutkern.
+- **Frei belegbare Steuerung:** Unter Einstellungen → Tastenbelegung legst du jede Aktion auf zwei Tasten und einen Controller-Knopf.
+- **Fähigkeiten zum Freischalten:** Du startest ohne Sprint, Wandsprung, Doppelsprung und Lichtschlag. Jede Fähigkeit erhältst du von einem Wächter, mit eigener Freischalt-Sequenz. Im Pausenmenü unter „Fähigkeiten“ siehst du, was noch fehlt und wo du es findest.
+- **Sound:** Musik und Soundeffekte werden live synthetisiert, es braucht also keine Audiodateien.
 
 ## Was du installieren musst
 
@@ -88,6 +92,17 @@ build/icon.png         App-Symbol
 src/index.html         Spielseite
 src/js/                Spielcode (Welt, Grafik, Figuren, Bosse, Menüs, Klang, Eingabe, Übersetzungen)
 ```
+
+## Probleme
+
+**„self-signed certificate in certificate chain“ bei `npm install`**
+Dein Netzwerk (Schule, Firma oder ein Antivirenprogramm) prüft verschlüsselte Verbindungen mit einem eigenen Zertifikat. `start.bat` lässt Node.js deshalb automatisch die Windows-Zertifikate mitbenutzen (ab Node.js 22.15 bzw. 23.8). Starte also zuerst `start.bat`, damit alles installiert wird, und danach `build.bat`. Klappt es trotzdem nicht, baue das Spiel einmal in einem anderen Netz, zum Beispiel zu Hause oder über einen Handy-Hotspot.
+
+**„EPERM: operation not permitted“**
+Lösche den Ordner `node_modules` von Hand und starte `build.bat` erneut. Hilft das nicht, verschiebe das Projekt aus „Downloads“ in einen einfachen Ordner wie `C:\Spiele\Glimmerdeep`.
+
+**Das Spiel ruckelt**
+Stelle in den Einstellungen die Grafikqualität auf „Mittel“ oder „Niedrig“.
 
 ## Spielstände
 

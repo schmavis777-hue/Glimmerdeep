@@ -352,3 +352,23 @@ Object.assign(TXT.en, {
 });
 TXT.de.intro[3] = 'Bezwinge die sieben Wächter des Hauptwegs, nimm ihre Glutkerne und entzünde das Urlicht neu. Mira, die Kartografin, und Tolla, die Händlerin, helfen dir dabei.';
 TXT.en.intro[3] = 'Defeat the seven Wardens of the main path, claim their cores and rekindle the Primal Light. Mira the cartographer and Tolla the merchant will help you along the way.';
+
+// ----- Erweiterung 2: Tastenbelegung, Grafik, Fähigkeiten -----
+Object.assign(TXT.de, {
+  binds: 'Tastenbelegung', bindHead: ['Aktion', 'Taste 1', 'Taste 2', 'Controller'], bindWait: 'Drücke eine Taste … (Esc = abbrechen)',
+  bindWaitPad: 'Drücke eine Controller-Taste … (Esc = abbrechen)', bindReset: 'Standard wiederherstellen', bindHint: '▲▼◀▶ wählen   Enter / A ändern   Esc / B zurück',
+  actNames: { left: 'Links', right: 'Rechts', up: 'Hoch / Interagieren', down: 'Runter', jump: 'Springen', attack: 'Schlagen', dash: 'Glutsprint', cast: 'Lichtschlag', heal: 'Heilen', map: 'Karte', pause: 'Pause' },
+  gfx: 'Grafikqualität', gfxNames: ['Niedrig (720p)', 'Mittel (1080p)', 'Hoch (bis 4K)'],
+  abilT: 'Fähigkeiten', abilLocked: 'Gesperrt', abilWhere: 'Besiege ', abilIn: ' in: ', abilUp: 'Verbesserungen', bladeLvl: 'Glutklinge – Stufe ',
+  abilDesc: ['Schieß nach vorn, auch in der Luft. Zerbricht rissiges Gestein.', 'Halte dich an Wänden fest und stoße dich ab. Erklimme glatte Schächte.', 'Ein zweiter Sprung mitten in der Luft. Überquere breite Abgründe.', 'Ein Strahl aus Licht. Verbrennt Dornenranken und trifft hart.'],
+  unlocked: 'FÄHIGKEIT ERWACHT'
+});
+Object.assign(TXT.en, {
+  binds: 'Key bindings', bindHead: ['Action', 'Key 1', 'Key 2', 'Controller'], bindWait: 'Press a key … (Esc = cancel)',
+  bindWaitPad: 'Press a controller button … (Esc = cancel)', bindReset: 'Restore defaults', bindHint: '▲▼◀▶ select   Enter / A change   Esc / B back',
+  actNames: { left: 'Left', right: 'Right', up: 'Up / Interact', down: 'Down', jump: 'Jump', attack: 'Strike', dash: 'Ember Dash', cast: 'Light Strike', heal: 'Heal', map: 'Map', pause: 'Pause' },
+  gfx: 'Graphics quality', gfxNames: ['Low (720p)', 'Medium (1080p)', 'High (up to 4K)'],
+  abilT: 'Abilities', abilLocked: 'Locked', abilWhere: 'Defeat ', abilIn: ' in: ', abilUp: 'Upgrades', bladeLvl: 'Ember Blade – level ',
+  abilDesc: ['Shoot forward, even in mid-air. Shatters cracked rock.', 'Cling to walls and push off them. Climb smooth shafts.', 'A second jump in mid-air. Cross wide chasms.', 'A beam of light. Burns thorny vines and hits hard.'],
+  unlocked: 'ABILITY AWAKENED'
+});
