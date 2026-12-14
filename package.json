@@ -1,0 +1,50 @@
+{
+  "name": "glimmertief",
+  "productName": "Glimmertief",
+  "version": "1.0.0",
+  "description": "Glimmertief – ein atmosphärisches 2D-Metroidvania",
+  "main": "main.js",
+  "author": "Glimmertief",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win nsis portable",
+    "build:dir": "electron-builder --win dir"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.glimmertief.game",
+    "productName": "Glimmertief",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Glimmertief"
+    },
+    "portable": {
+      "artifactName": "Glimmertief-Portable.exe"
+    }
+  }
+}
