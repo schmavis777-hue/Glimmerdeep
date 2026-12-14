@@ -7,13 +7,16 @@ A dark, atmospheric 2D action platformer in the metroidvania style, built as a W
 ## Features
 
 - **12 regions, 240 rooms:** Ashen Grove, Clockwork Foundry, Star Archive, Glassbloom Garden, Mirror Lake, Frost Vaults, Sunken Dunes, Heart of the Deep, Cloud Heights, Mist Marsh, Obsidian Keep and Echo Labyrinth. Each has its own look, particles, enemies and music.
-- **31 bosses:** 8 on the main path, including the story's final boss, plus 23 optional ones. The hardest is a secret boss in the Echo Labyrinth.
+- **40 bosses:** 8 on the main path, including the story's final boss, plus 32 optional ones. The hardest is a secret boss in the Echo Labyrinth.
 - **4 movement abilities that unlock new paths:** Ember Dash, Vine Grip (wall jump), Ash Wings (double jump) and Light Strike.
-- **20 talismans:** Equip them at shrines in a limited number of notches.
+- **24 talismans:** Equip them at shrines in a limited number of notches.
 - **Merchant and cartographer:** Spend Glimmer on talismans, ember shards and notches. Each region's map must be bought before it shows up on the map screen.
 - **Heart Embers:** Collect 3 ember shards to gain more health.
 - **Difficulty modes:** Easy, Normal and Hardcore. In Hardcore you have one life, and the save is deleted when you die.
-- **Hall of Echoes:** Refight any boss you've defeated and chase best times, or run the Echo Gauntlet against all 31 bosses in a row.
+- **Hall of Echoes:** Refight any boss you've defeated and chase best times, or run the Echo Gauntlet against all 40 bosses in a row.
+- **Creature Book:** Every enemy and boss gets an entry with a picture, description and kill count. After 10 kills of an enemy type, a combat tip unlocks.
+- **Hand-drawn look:** Ink outlines, pen hatching, paper grain and handcrafted props such as lanterns, statues, bookshelves, gears and bones.
+- **Your own music:** Put MP3 files into `src/music/` and the game plays them with smooth crossfades. Ready-made Suno prompts for every region are in [`src/music/README.md`](src/music/README.md). Without files, the built-in music plays.
 - **Saves:** 3 save slots, each can be deleted.
 - **Story:** An animated prologue and a cinematic ending with a 3D camera flight through every realm.
 - **Customisable title screen:** Choose the background region and your spark's colour.
@@ -96,7 +99,7 @@ src/js/                Game code (world, rendering, entities, bosses, UI, audio,
 ## Troubleshooting
 
 **"self-signed certificate in certificate chain" during `npm install`**
-Your network (school, company or antivirus) inspects encrypted traffic with its own certificate. `start.bat` therefore makes Node.js use the Windows certificate store automatically (Node.js 22.15 / 23.8 or newer). Run `start.bat` first so everything gets installed, then `build.bat`. If it still fails, build once on another network, for example at home or over a phone hotspot.
+Your network (school, company or antivirus) inspects encrypted traffic with its own certificate, and Node.js refuses to download Electron. Build the game on another network, for example at home or over a phone hotspot. The finished `.exe` doesn't need internet afterwards.
 
 **"EPERM: operation not permitted"**
 Delete the `node_modules` folder by hand and run `build.bat` again. If that doesn't help, move the project out of "Downloads" into a simple folder like `C:\Games\Glimmerdeep`.

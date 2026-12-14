@@ -167,7 +167,7 @@ function drawTitle() {
   lctx.globalCompositeOperation = 'destination-out';
   const lg = lctx.createRadialGradient(sp.x, sp.y - 40, 0, sp.x, sp.y - 40, 300); lg.addColorStop(0, 'rgba(0,0,0,1)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
   lctx.fillStyle = lg; lctx.fillRect(0, 0, VW, VH);
-  dI(lightCv, 0, 0); dI(zb.fore, -80 + Math.sin(time * 0.004) * 30, 0); dI(vig, 0, 0);
+  dI(lightCv, 0, 0); dI(zb.fore, -80 + Math.sin(time * 0.004) * 30, 0); dI(vig, 0, 0); drawGrain();
   // Titel
   ctx.save(); ctx.shadowColor = FLAMES[SET.flame || 0]; ctx.shadowBlur = 30 + Math.sin(time * 0.04) * 8;
   txt(L().game, 620, 150, 72, '#f8ecd2', 'center', SERIF, 'bold');
@@ -569,6 +569,7 @@ function pauseMenu() {
       { label: () => L().map, act: () => { menus = []; overlay = 'map'; }, hide: () => !!echoRun },
       { label: () => L().charmsT, act: () => { menus = []; overlay = 'charms'; ovSel = 0; }, hide: () => !!echoRun },
       { label: () => L().abilT, act: () => { menus = []; overlay = 'abil'; }, hide: () => !!echoRun },
+      { label: () => L().bestT, act: () => { menus = []; overlay = 'best'; ovSel = 0; ovScroll = 0; }, hide: () => !!echoRun },
       { label: () => L().settings, act: () => pushMenu(settingsMenu()) },
       { label: () => L().controls, act: () => { overlay = 'binds'; ovSel = 0; ovCol = 0; } },
       { label: () => echoRun ? L().leaveEcho : L().quitTitle, act: () => { if (!echoRun) saveGame(); toTitle(); } }
@@ -642,7 +643,7 @@ function drawProlog() {
 let endT = 0, stars3d = [];
 const END_FLY = 1700;
 function startEnding() {
-  mode = 'ending'; endT = 0; G.done = 1; saveGame(); setMusic('E');
+  mode = 'ending'; endT = 0; G.done = 1; saveGame(); setMusic('end');
   stars3d = []; for (let i = 0; i < 400; i++) stars3d.push({ x: (R() - 0.5) * 3000, y: (R() - 0.5) * 1800, z: R() * 4000, c: ZONES[ZK[i % ZK.length]].edge });
 }
 function updateEnding() {
@@ -846,4 +847,80 @@ function drawUnlockFx() {
   txt(L().unlocked, VW / 2, 222, 14, 'rgba(255,210,150,0.9)', 'center', SERIF);
   ctx.save(); ctx.shadowColor = '#ffb060'; ctx.shadowBlur = 24; txt(unlockFx.name, VW / 2, 262, 44, '#fff6e0', 'center', SERIF, 'bold'); ctx.restore();
   ctx.globalAlpha = 1;
+}
+
+// ----- Kreaturenbuch -----
+const CREATURES = ['crawler', 'hopper', 'flyer', 'diver', 'spitter', 'turret', 'charger', 'jelly', 'ghost', 'shield'];
+const NOTE_KILLS = 10;
+function bestEntries() {
+  const list = CREATURES.map(t => ({ kind: 'c', id: t, on: !!(G.kills && G.kills[t]) }));
+  BOSSES.forEach((b, i) => list.push({ kind: 'b', id: i, on: !!(G.state[BOSS_ROOMS[i]] && G.state[BOSS_ROOMS[i]].b) }));
+  return list;
+}
+function updateBest() {
+  const n = bestEntries().length;
+  if (inp.p.up) { ovSel = (ovSel + n - 1) % n; sfx('menu'); }
+  if (inp.p.down) { ovSel = (ovSel + 1) % n; sfx('menu'); }
+  if (inp.p.left) { ovSel = Math.max(0, ovSel - 10); sfx('menu'); }
+  if (inp.p.right) { ovSel = Math.min(n - 1, ovSel + 10); sfx('menu'); }
+  if (ovSel < ovScroll) ovScroll = ovSel; if (ovSel > ovScroll + 12) ovScroll = ovSel - 12;
+  if (inp.p.pause || inp.p.dash || inp.p.enter) overlay = null;
+}
+function drawBest() {
+  ctx.fillStyle = 'rgba(6,5,10,0.97)'; ctx.fillRect(0, 0, VW, VH);
+  // Buchseiten
+  const pg = ctx.createLinearGradient(0, 0, VW, 0); pg.addColorStop(0, '#1c1712'); pg.addColorStop(0.5, '#120e0b'); pg.addColorStop(1, '#1c1712');
+  ctx.fillStyle = pg; ctx.fillRect(40, 30, VW - 80, VH - 60);
+  ctx.strokeStyle = 'rgba(255,214,150,0.3)'; ctx.strokeRect(40.5, 30.5, VW - 81, VH - 61);
+  ctx.strokeStyle = 'rgba(255,214,150,0.15)'; ctx.beginPath(); ctx.moveTo(VW / 2 - 110, 40); ctx.lineTo(VW / 2 - 110, VH - 40); ctx.stroke();
+  const list = bestEntries(), found = list.filter(e => e.on).length;
+  txt(L().bestT, 70, 58, 24, '#f6e8c8', 'left', SERIF);
+  txt(L().bestCount(found, list.length), 70, 84, 12, 'rgba(240,225,200,0.5)', 'left');
+  for (let k = 0; k < 13; k++) {
+    const i = ovScroll + k; if (i >= list.length) break;
+    const e = list[i], y = 112 + k * 27, sel = i === ovSel;
+    if (i === CREATURES.length || i === 0) { /* Abschnitt */ }
+    if (sel) { ctx.fillStyle = 'rgba(255,170,90,0.15)'; ctx.fillRect(60, y - 12, 300, 24); }
+    const name = e.on ? (e.kind === 'c' ? L().creatures[e.id][0] : L().bosses[e.id][0]) : L().bestLocked;
+    ctx.fillStyle = e.kind === 'b' ? (e.on ? ZONES[BOSSES[e.id].z].edge : '#333') : (e.on ? '#c8b898' : '#333');
+    if (e.kind === 'b') { ctx.save(); ctx.translate(74, y); ctx.rotate(Math.PI / 4); ctx.fillRect(-3.5, -3.5, 7, 7); ctx.restore(); } else circ(ctx, 74, y, 3.5);
+    txt(name, 88, y, 15, e.on ? (sel ? '#fff3d8' : 'rgba(240,225,200,0.82)') : 'rgba(200,190,180,0.3)', 'left', SERIF);
+  }
+  if (ovScroll > 0) txt('▲', 210, 100, 11, 'rgba(255,220,180,0.5)');
+  if (ovScroll + 13 < list.length) txt('▼', 210, VH - 52, 11, 'rgba(255,220,180,0.5)');
+  // Detailseite
+  const e = list[ovSel], cx = 640, cy = 210;
+  const glow = ctx.createRadialGradient(cx, cy - 20, 10, cx, cy - 20, 170); glow.addColorStop(0, 'rgba(255,200,140,0.12)'); glow.addColorStop(1, 'rgba(255,200,140,0)');
+  ctx.fillStyle = glow; ctx.fillRect(cx - 200, cy - 200, 400, 340);
+  ctx.save();
+  if (!e.on) ctx.filter = 'brightness(0)';
+  if (e.kind === 'c') {
+    const fe = makeEnemy(e.id, 0, 0, 2); Object.assign(fe, { face: 1, flash: 0, onGround: true, st: 0, vx: 0, vis: 1, t: time, ph: 0 });
+    fe.x = -fe.w / 2; fe.y = -fe.h;
+    ctx.translate(cx, cy + 40); ctx.scale(4, 4); drawEnemy(fe);
+  } else {
+    const D = BOSSES[e.id], sc = Math.min(2.4, 170 / Math.max(D.h, D.w));
+    const fb = { def: D, bi: e.id, x: -D.w / 2, y: -D.h, w: D.w, h: D.h, face: 1, alpha: 1, flash: 0, phase: 1, st: 'idle', t: 0, vx: 0, onGround: true, hidden: false, pending: false };
+    ctx.translate(cx, cy + 70); ctx.scale(sc, sc); drawBoss(fb);
+  }
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(255,214,150,0.2)'; ctx.beginPath(); ctx.moveTo(470, 300); ctx.lineTo(820, 300); ctx.stroke();
+  if (!e.on) { txt(L().bestLocked, cx, 340, 26, 'rgba(220,210,200,0.4)', 'center', SERIF); }
+  else if (e.kind === 'c') {
+    const c = L().creatures[e.id], kills = G.kills[e.id] || 0;
+    txt(c[0], cx, 330, 26, '#fff3d8', 'center', SERIF);
+    txt(L().bestKills + kills, cx, 356, 13, 'rgba(255,200,140,0.8)', 'center');
+    wrap(c[1], 380, 15, SERIF).forEach((l, i) => txt(l, cx, 388 + i * 21, 15, 'rgba(240,225,200,0.85)', 'center', SERIF, 'italic'));
+    if (kills >= NOTE_KILLS) wrap('» ' + c[2], 380, 14, SERIF).forEach((l, i) => txt(l, cx, 452 + i * 20, 14, '#ffd27a', 'center', SERIF));
+    else txt(L().bestNeed(NOTE_KILLS - kills), cx, 456, 13, 'rgba(240,225,200,0.4)', 'center', SERIF, 'italic');
+  } else {
+    const nm = L().bosses[e.id], D = BOSSES[e.id];
+    txt(nm[0], cx, 330, 26, '#fff3d8', 'center', SERIF);
+    txt(nm[1], cx, 356, 15, 'rgba(255,200,140,0.8)', 'center', SERIF, 'italic');
+    txt(L().bestZone + L().zones[D.z][0], cx, 390, 14, 'rgba(240,225,200,0.8)', 'center', SERIF);
+    const at = [...new Set(D.pats)].map(k => L().pats[k]).join(', ');
+    wrap(L().bestAttacks + at, 380, 14, SERIF).forEach((l, i) => txt(l, cx, 418 + i * 20, 14, 'rgba(240,225,200,0.7)', 'center', SERIF));
+    txt(L().bestBoss + ' #' + (e.id + 1), cx, 470, 12, 'rgba(240,225,200,0.35)', 'center');
+  }
+  txt('▲▼ / ◀▶   ' + L().closeHint, VW / 2, VH - 18, 12, 'rgba(230,215,195,0.45)');
 }

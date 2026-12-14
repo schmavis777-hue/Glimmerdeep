@@ -8,9 +8,39 @@ const SCALES = {
   K: [61, 63, 66, 68, 70, 73, 75],
   D: [52, 53, 56, 57, 59, 60, 64],
   H: [55, 59, 62, 64, 66, 67, 71, 74],
-  B: [45, 46, 49, 50, 52, 53, 56],
-  E: [60, 64, 67, 71, 72, 74, 76, 79]
+  B: [62, 64, 66, 69, 71, 74, 76],
+  E: [59, 62, 63, 66, 67, 70, 71],
+  W: [64, 67, 69, 71, 74, 76, 79],
+  M: [52, 55, 57, 58, 62, 64, 67],
+  O: [48, 49, 52, 53, 55, 56, 60],
+  boss: [45, 46, 49, 50, 52, 53, 56],
+  final: [44, 45, 48, 50, 51, 53, 56],
+  end: [60, 64, 67, 71, 72, 74, 76, 79],
+  prolog: [57, 60, 64, 67, 69, 72]
 };
+// Eigene Musikdateien: liegen in src/music/<name>.mp3 und ersetzen die synthetische Musik
+const MUSIC_FILES = { T: 'title', prolog: 'prologue', A: 'ashen_grove', U: 'clockwork_foundry', N: 'star_archive', B: 'glassbloom_garden', C: 'mirror_lake',
+  F: 'frost_vaults', Y: 'sunken_dunes', H: 'heart_of_the_deep', W: 'cloud_heights', M: 'mist_marsh', O: 'obsidian_keep', E: 'echo_labyrinth',
+  boss: 'boss', final: 'final_boss', end: 'ending' };
+const tracks = {};
+function loadTrack(k) {
+  if (!MUSIC_FILES[k] || tracks[k] !== undefined) return;
+  tracks[k] = null;
+  const a = new Audio(); a.loop = true; a.preload = 'auto'; a.volume = 0;
+  a.addEventListener('canplaythrough', () => { if (!tracks[k]) tracks[k] = a; }, { once: true });
+  a.addEventListener('error', () => { tracks[k] = false; }, { once: true });
+  a.src = 'music/' + MUSIC_FILES[k] + '.mp3';
+}
+function hasTrack(k) { return !!tracks[k]; }
+setInterval(() => {
+  for (const k in tracks) {
+    const a = tracks[k]; if (!a) continue;
+    const target = (k === musKey && SET.music > 0) ? Math.min(1, SET.music / 10) * 0.85 : 0;
+    a.volume = clamp(a.volume + clamp(target - a.volume, -0.035, 0.035), 0, 1);
+    if (target > 0 && a.paused) { if (k !== musKey) continue; a.play().catch(() => {}); }
+    if (target === 0 && a.volume <= 0.001 && !a.paused) { a.pause(); }
+  }
+}, 50);
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
 function initAudio() {
@@ -37,17 +67,17 @@ function applyVol() {
   sfxGain.gain.value = SET.sfx / 10 * 0.75;
   musGain.gain.value = SET.music / 10 * 0.4;
 }
-function setMusic(k) { musKey = k; }
+function setMusic(k) { if (k !== musKey && tracks[k] && tracks[k].paused) { tracks[k].currentTime = 0; } musKey = k; loadTrack(k); }
 
 function musicTick() {
-  if (!AC || document.hidden || SET.music === 0) return;
+  if (!AC || document.hidden || SET.music === 0 || hasTrack(musKey)) return;
   musStep++;
-  const sc = SCALES[musKey] || SCALES.M, boss = musKey === 'B';
+  const sc = SCALES[musKey] || SCALES.A || SCALES.M, boss = musKey === 'boss' || musKey === 'final';
   if (musStep % (boss ? 8 : 16) === 1) pad(sc[0] - 12, boss ? 3.4 : 6.6, boss);
   if (boss) {
     if (musStep % 2 === 0) pluck(sc[0] - 24 + (musStep % 8 === 0 ? 7 : 0), 0.35, 'triangle', 0.28);
     if (Math.random() < 0.55) pluck(sc[(Math.random() * sc.length) | 0], 0.35, 'square', 0.045);
-  } else if (Math.random() < (musKey === 'E' ? 0.6 : 0.36)) {
+  } else if (Math.random() < (musKey === 'end' ? 0.6 : 0.36)) {
     pluck(sc[(Math.random() * sc.length) | 0] + (Math.random() < 0.25 ? 12 : 0), 2.2, 'sine', 0.13);
   }
 }

@@ -7,13 +7,16 @@ Ein düsteres, atmosphärisches 2D-Action-Jump'n'Run im Metroidvania-Stil, gebau
 ## Was drin ist
 
 - **12 Gebiete mit 240 Räumen:** Aschenhain, Uhrwerkgießerei, Sternenarchiv, Glasblütengarten, Spiegelsee, Frostgewölbe, Versunkene Dünen, Herz der Tiefe, Wolkenhöhen, Nebelmoor, Obsidianfeste und Echolabyrinth. Jedes hat eigenen Look, eigene Partikel, Gegner und Musik.
-- **31 Bosse:** 8 auf dem Hauptweg, darunter der Endboss der Geschichte, und 23 optionale. Der schwerste ist ein geheimer Boss im Echolabyrinth.
+- **40 Bosse:** 8 auf dem Hauptweg, darunter der Endboss der Geschichte, und 32 optionale. Der schwerste ist ein geheimer Boss im Echolabyrinth.
 - **4 Bewegungsfähigkeiten, die neue Wege öffnen:** Glutsprint, Rankengriff (Wandsprung), Aschenschwinge (Doppelsprung) und Lichtschlag.
-- **20 Talismane:** Du setzt sie an Rastschreinen in eine begrenzte Zahl von Fassungen ein.
+- **24 Talismane:** Du setzt sie an Rastschreinen in eine begrenzte Zahl von Fassungen ein.
 - **Händlerin und Kartografin:** Mit Glimmer kaufst du Talismane, Glutsplitter und Fassungen. Die Karte jedes Gebiets musst du erst kaufen, bevor sie auf dem Kartenbildschirm erscheint.
 - **Herzglut:** 3 gesammelte Glutsplitter ergeben mehr Gesundheit.
 - **Schwierigkeitsgrade:** Leicht, Normal und Hardcore. Bei Hardcore hast du ein Leben, und der Spielstand wird beim Tod gelöscht.
-- **Echohalle:** Kämpfe erneut gegen jeden besiegten Boss und jage Bestzeiten, oder bestreite den Echo-Marathon gegen alle 31 Bosse hintereinander.
+- **Echohalle:** Kämpfe erneut gegen jeden besiegten Boss und jage Bestzeiten, oder bestreite den Echo-Marathon gegen alle 40 Bosse hintereinander.
+- **Kreaturenbuch:** Jeder Gegner und jeder Boss bekommt einen Eintrag mit Bild, Beschreibung und Zahl der Besiegten. Nach 10 Siegen über eine Gegnerart wird ein Kampftipp freigeschaltet.
+- **Handgezeichneter Look:** Tusche-Konturen, Feder-Schraffuren, Papierstruktur und von Hand gestaltete Requisiten wie Laternen, Statuen, Bücherregale, Zahnräder und Knochen.
+- **Eigene Musik:** Lege MP3-Dateien in `src/music/`, dann spielt das Spiel sie mit weichen Übergängen ab. Fertige Suno-Prompts für jedes Gebiet stehen in [`src/music/README.md`](src/music/README.md). Ohne Dateien läuft die eingebaute Musik.
 - **Spielstände:** 3 Speicherplätze, jeder einzeln löschbar.
 - **Geschichte:** Ein animierter Prolog und ein filmisches Ending mit 3D-Kameraflug durch alle Reiche.
 - **Anpassbarer Startbildschirm:** Du wählst das Hintergrund-Gebiet und die Farbe deines Funken.
@@ -96,7 +99,7 @@ src/js/                Spielcode (Welt, Grafik, Figuren, Bosse, Menüs, Klang, E
 ## Probleme
 
 **„self-signed certificate in certificate chain“ bei `npm install`**
-Dein Netzwerk (Schule, Firma oder ein Antivirenprogramm) prüft verschlüsselte Verbindungen mit einem eigenen Zertifikat. `start.bat` lässt Node.js deshalb automatisch die Windows-Zertifikate mitbenutzen (ab Node.js 22.15 bzw. 23.8). Starte also zuerst `start.bat`, damit alles installiert wird, und danach `build.bat`. Klappt es trotzdem nicht, baue das Spiel einmal in einem anderen Netz, zum Beispiel zu Hause oder über einen Handy-Hotspot.
+Dein Netzwerk (Schule, Firma oder ein Antivirenprogramm) prüft verschlüsselte Verbindungen mit einem eigenen Zertifikat, und Node.js lehnt den Download von Electron ab. Baue das Spiel in einem anderen Netz, zum Beispiel zu Hause oder über einen Handy-Hotspot. Die fertige `.exe` braucht danach kein Internet mehr.
 
 **„EPERM: operation not permitted“**
 Lösche den Ordner `node_modules` von Hand und starte `build.bat` erneut. Hilft das nicht, verschiebe das Projekt aus „Downloads“ in einen einfachen Ordner wie `C:\Spiele\Glimmerdeep`.

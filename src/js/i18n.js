@@ -69,7 +69,7 @@ const TXT = {
     glow: 'Glut', cont_key: 'Enter / A – weiter',
     echoTitle: 'Echohalle', echoSub: 'Kämpfe erneut gegen die Echos besiegter Wächter',
     echoLocked: '??? (noch nicht besiegt)', best: 'Bestzeit', marathon: 'Echo-Marathon (alle Wächter)',
-    marathonLocked: 'Echo-Marathon – besiege zuerst alle 31 Wächter',
+    marathonLocked: 'Echo-Marathon – besiege zuerst alle Wächter',
     victory: 'Sieg!', echoTime: 'Zeit', newBest: 'Neue Bestzeit!', echoFail: 'Das Echo hat gesiegt',
     marathonDone: 'Marathon vollendet!', next: 'Nächster Wächter …',
     hp: 'Leben',
@@ -192,7 +192,7 @@ const TXT = {
     glow: 'Glow', cont_key: 'Enter / A – continue',
     echoTitle: 'Hall of Echoes', echoSub: 'Fight the echoes of defeated Wardens again',
     echoLocked: '??? (not yet defeated)', best: 'Best', marathon: 'Echo Gauntlet (all Wardens)',
-    marathonLocked: 'Echo Gauntlet – defeat all 31 Wardens first',
+    marathonLocked: 'Echo Gauntlet – defeat all Wardens first',
     victory: 'Victory!', echoTime: 'Time', newBest: 'New best time!', echoFail: 'The echo prevailed',
     marathonDone: 'Gauntlet complete!', next: 'Next Warden …',
     hp: 'Health',
@@ -373,4 +373,48 @@ Object.assign(TXT.en, {
   abilDesc: ['Shoot forward, even in mid-air. Shatters cracked rock.', 'Cling to walls and push off them. Climb smooth shafts.', 'A second jump in mid-air. Cross wide chasms.', 'A beam of light. Burns thorny vines and hits hard.'],
   unlocked: 'ABILITY AWAKENED',
   bindHelp: 'Pick an action and column, press Enter / A, then the new key or controller button.'
+});
+
+// ----- Erweiterung 3: neue Wächter, Talismane, Kreaturenbuch -----
+TXT.de.bosses.push(['Noctua', 'die Archiveule'], ['Gulp', 'der Krötenkönig'], ['Die Seequalle', 'Licht unter Wasser'], ['Ser Rostig', 'der letzte Gießerei-Ritter'],
+  ['Der Aschenbaum', 'Wurzel des Hains'], ['Der Bernsteinkäfer', 'Panzer aus Glas'], ['Schneeauge', 'Eule des ewigen Winters'], ['Ser Obsidian', 'Klinge der Feste'], ['Die Himmelsqualle', 'die in Wolken schwimmt']);
+TXT.en.bosses.push(['Noctua', 'the Archive Owl'], ['Gulp', 'the Toad King'], ['The Lake Jelly', 'light beneath the water'], ['Sir Rust', 'last knight of the Foundry'],
+  ['The Ash Tree', 'root of the grove'], ['The Amber Beetle', 'armour of glass'], ['Snoweye', 'owl of the endless winter'], ['Sir Obsidian', 'blade of the Keep'], ['The Sky Jelly', 'who swims in clouds']);
+TXT.de.charms.push(['Blutglut', 'Alle 12 Treffer heilt dich ein Leben.'], ['Funkenschild', 'Blockt einen Treffer. Lädt sich in 30 Sekunden wieder auf.'],
+  ['Weitblick', 'Dein Licht reicht viel weiter in die Dunkelheit.'], ['Glutspur', 'Dein Glutsprint hinterlässt eine brennende Spur.']);
+TXT.en.charms.push(['Blood Ember', 'Every 12 hits restore one health.'], ['Spark Shield', 'Blocks one hit. Recharges after 30 seconds.'],
+  ['Farsight', 'Your light reaches much further into the dark.'], ['Ember Trail', 'Your Ember Dash leaves a burning trail.']);
+Object.assign(TXT.de, {
+  bestT: 'Kreaturenbuch', bestKills: 'Besiegt: ', bestNeed: n => 'Besiege noch ' + n + ' für die Notiz.', bestLocked: '???', bestBoss: 'Wächter', bestCreat: 'Kreaturen', bestZone: 'Heimat: ', bestAttacks: 'Angriffe: ',
+  bestCount: (a, b) => a + ' / ' + b + ' Einträge',
+  pats: { leap: 'Sprung', charge: 'Ansturm', rain: 'Steinregen', dive: 'Sturzflug', fan: 'Fächerschuss', burst: 'Ring aus Licht', teleport: 'Verschwinden', spikes: 'Bodenstacheln', beam: 'Strahl', sweep: 'Bodenwelle', orbit: 'Kreisende Funken', summon: 'Gefolge rufen', burrow: 'Eingraben' },
+  creatures: {
+    crawler: ['Panzerschnecke', 'Kriecht stur ihren Weg entlang und dreht an jeder Kante um. Ihr Haus ist hart, ihr Fuß nicht.', 'Springe einfach darüber oder schlage von oben zu.'],
+    hopper: ['Glutkröte', 'Sammelt Kraft und springt dann weit auf ihre Beute zu.', 'Warte, bis sie landet. Dann ist sie kurz wehrlos.'],
+    flyer: ['Rußfledermaus', 'Flattert unruhig umher und stürzt sich auf alles, was leuchtet.', 'Schlage nach oben, wenn sie über dir kreist.'],
+    diver: ['Klingenfalke', 'Kreist hoch über dir, zielt, und stürzt dann wie ein Pfeil herab.', 'Wenn das Auge rot wird: zur Seite sprinten.'],
+    spitter: ['Speiknospe', 'Eine Pflanze, die bitteren Saft im Bogen spuckt. Bewegt sich nie.', 'Ihr Schuss fliegt im Bogen. Lauf darunter durch.'],
+    turret: ['Wachwerk', 'Ein vergessener Wächter der Gießerei, der noch immer auf Befehle wartet.', 'Es schießt nur geradeaus. Spring über die Kugeln.'],
+    charger: ['Hornbock', 'Senkt den Kopf, scharrt und rast dann los, bis ihn eine Wand stoppt.', 'Wenn er scharrt, spring hoch. Danach ist er verwundbar.'],
+    jelly: ['Glimmqualle', 'Schwebt langsam heran und pulsiert im Takt eines längst vergessenen Liedes.', 'Langsam, aber zäh. Bleib in Bewegung.'],
+    ghost: ['Irrgeist', 'Gleitet durch Wände. Nur wenn er sichtbar ist, kann er dich berühren – und du ihn.', 'Warte, bis er sich zeigt, dann schlag zu.'],
+    shield: ['Schildträger', 'Hält seinen Schild immer der Gefahr entgegen und sticht dann blitzschnell zu.', 'Von vorn blockt er. Spring über ihn und schlag von oben oder hinten.']
+  }
+});
+Object.assign(TXT.en, {
+  bestT: 'Creature Book', bestKills: 'Defeated: ', bestNeed: n => 'Defeat ' + n + ' more for the note.', bestLocked: '???', bestBoss: 'Wardens', bestCreat: 'Creatures', bestZone: 'Home: ', bestAttacks: 'Attacks: ',
+  bestCount: (a, b) => a + ' / ' + b + ' entries',
+  pats: { leap: 'Leap', charge: 'Charge', rain: 'Falling rocks', dive: 'Dive', fan: 'Fan shot', burst: 'Ring of light', teleport: 'Vanish', spikes: 'Ground spikes', beam: 'Beam', sweep: 'Ground wave', orbit: 'Orbiting sparks', summon: 'Call minions', burrow: 'Burrow' },
+  creatures: {
+    crawler: ['Shell Snail', 'Crawls stubbornly along and turns at every edge. Its shell is hard, its foot is not.', 'Just jump over it or strike from above.'],
+    hopper: ['Ember Toad', 'Gathers strength, then leaps far towards its prey.', 'Wait for it to land. It is briefly defenceless.'],
+    flyer: ['Soot Bat', 'Flutters restlessly and dives at anything that glows.', 'Strike upwards when it circles above you.'],
+    diver: ['Blade Falcon', 'Circles high above you, takes aim, then plunges like an arrow.', 'When its eye turns red: dash aside.'],
+    spitter: ['Spit Bud', 'A plant that spits bitter sap in an arc. Never moves.', 'Its shot flies in an arc. Run underneath it.'],
+    turret: ['Sentry Works', 'A forgotten guard of the Foundry, still waiting for orders.', 'It only fires straight ahead. Jump over the bolts.'],
+    charger: ['Horn Buck', 'Lowers its head, scrapes the ground, then charges until a wall stops it.', 'When it scrapes, jump. Afterwards it is vulnerable.'],
+    jelly: ['Glimmer Jelly', 'Drifts slowly closer, pulsing to a long-forgotten song.', 'Slow but tough. Keep moving.'],
+    ghost: ['Wanderwisp', 'Glides through walls. Only when visible can it touch you – and you it.', 'Wait until it shows itself, then strike.'],
+    shield: ['Shield Bearer', 'Always faces danger with its shield, then strikes lightning-fast.', 'It blocks from the front. Jump over and strike from above or behind.']
+  }
 });

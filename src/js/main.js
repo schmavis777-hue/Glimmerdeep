@@ -5,7 +5,7 @@ const slotKey = i => 'glimmertief_slot_' + i;
 function freshG(slot, m) {
   return { v: 1, slot, mode: m, room: '9,3', shrine: '9,3', ab: { dash: 0, wall: 0, double: 0, light: 0 }, up: { mirror: 0, frost: 0, dune: 0 },
     cores: 0, maxHp: 5, shards: 0, blade: 0, charms: [], equipped: [], notches: 3, glimmer: 0, maps: {}, state: {}, visited: {}, bought: {},
-    deaths: 0, time: 0, done: 0 };
+    deaths: 0, time: 0, done: 0, kills: {} };
 }
 function stateOf(id) { return G.state[id] || (G.state[id] = {}); }
 function saveGame() {
@@ -23,7 +23,7 @@ function newGame(slot, m) {
   afterEnter();
   player.hp = maxHp();
   saveGame();
-  mode = 'prolog'; prologT = 0; amb = []; banner = null; setMusic('T');
+  mode = 'prolog'; prologT = 0; amb = []; banner = null; setMusic('prolog');
 }
 function loadGame(slot) {
   const s = slotInfo(slot);
@@ -235,6 +235,7 @@ function updatePlay() {
     else if (overlay === 'controls') { if (inp.p.pause || inp.p.dash || inp.p.enter) overlay = null; }
     else if (overlay === 'binds') updateBinds();
     else if (overlay === 'abil') { if (inp.p.pause || inp.p.dash || inp.p.enter || inp.p.jump) overlay = null; }
+    else if (overlay === 'best') updateBest();
     return;
   }
   if (menus.length) { menuInput(topMenu()); return; }
@@ -253,7 +254,7 @@ function updatePlay() {
   for (const e of enemies) {
     if (e.dead) continue;
     updateEnemy(e);
-    if (player.inv <= 0 && overlap({ x: e.x + 3, y: e.y + 3, w: e.w - 6, h: e.h - 4 }, hb)) hurt(enemyDmg(), Math.sign(player.x - e.x) || 1);
+    if (player.inv <= 0 && (e.type !== 'ghost' || (e.vis || 0) > 0.3) && overlap({ x: e.x + 3, y: e.y + 3, w: e.w - 6, h: e.h - 4 }, hb)) hurt(enemyDmg(), Math.sign(player.x - e.x) || 1);
   }
   enemies = enemies.filter(e => !e.dead && e.y < VH + 60);
   bossUpdate(); updateProjs(); updateHazards(); updateDrops(); updateAmb(room.z);
@@ -292,6 +293,7 @@ function drawWorld() {
   drawPlayer(); drawProjs(); drawDrops(); drawParts(); drawAmb();
   drawLighting();
   dI(zb.fore, -80 - (px - 480) * 0.16, 0);
+  drawGrain();
 }
 function render() {
   ctx.setTransform(RS, 0, 0, RS, 0, 0);
@@ -324,6 +326,7 @@ function render() {
   else if (overlay === 'controls') drawControls();
   else if (overlay === 'binds') drawBinds();
   else if (overlay === 'abil') drawAbil();
+  else if (overlay === 'best') drawBest();
   else if (menus.length) { ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, VW, VH); drawMenu(topMenu(), VW / 2, 210); }
   drawModal();
 }
