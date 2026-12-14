@@ -37,6 +37,7 @@ function createWindow() {
   });
 }
 
+ipcMain.on('app:version', (e) => { e.returnValue = app.getVersion(); });
 ipcMain.on('app:quit', () => app.quit());
 ipcMain.on('app:fullscreen', () => { if (win) win.setFullScreen(!win.isFullScreen()); });
 ipcMain.handle('app:isFullscreen', () => (win ? win.isFullScreen() : false));

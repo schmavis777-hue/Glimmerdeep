@@ -107,7 +107,7 @@ function settingsMenu() {
       { label: () => L().rumble + ':  ' + (SET.rumble !== 0 ? L().on : L().off), adj: () => { SET.rumble = SET.rumble === 0 ? 1 : 0; saveSet(); rumble(0.6, 200); } },
       { label: () => L().timer + ':  ' + (SET.timer ? L().on : L().off), adj: () => { SET.timer = SET.timer ? 0 : 1; saveSet(); } },
       { label: () => L().gfx + ':  ' + L().gfxNames[SET.gfx === undefined ? 2 : SET.gfx], adj: d => { SET.gfx = clamp((SET.gfx === undefined ? 2 : SET.gfx) + d, 0, 2); saveSet(); applyRes(); } },
-      { label: () => L().binds, act: () => { overlay = 'binds'; ovSel = 0; ovCol = 0; } },
+      { label: () => L().binds, act: () => { overlay = 'binds'; ovSel = 0; ovCol = lastDevice === 'pad' ? 2 : 0; } },
       { label: () => L().fullscreen, act: toggleFullscreen },
       { label: () => L().customize, act: () => pushMenu(customizeMenu()), hide: () => mode !== 'title' },
       { label: () => L().back, act: popMenu }
@@ -140,7 +140,7 @@ function titleMenu() {
       { label: () => L().play, act: () => { overlay = 'slots'; ovSel = 0; ovMsg = null; } },
       { label: () => L().echo, act: () => { overlay = 'echo'; ovSel = 0; ovScroll = 0; } },
       { label: () => L().settings, act: () => pushMenu(settingsMenu()) },
-      { label: () => L().controls, act: () => { overlay = 'binds'; ovSel = 0; ovCol = 0; } },
+      { label: () => L().controls, act: () => { overlay = 'binds'; ovSel = 0; ovCol = lastDevice === 'pad' ? 2 : 0; } },
       { label: () => L().quitGame, act: () => window.desktop && window.desktop.quit(), hide: () => !IS_DESKTOP }
     ]
   };
@@ -176,7 +176,7 @@ function drawTitle() {
   ctx.strokeStyle = 'rgba(255,214,150,0.4)'; ctx.beginPath(); ctx.moveTo(470, 232); ctx.lineTo(770, 232); ctx.stroke();
   if (!menus.length) pushMenu(titleMenu());
   if (!overlay) drawMenu(topMenu(), 620, menus.length > 1 ? 330 : 300, { size: menus.length > 1 ? 18 : 22, lh: menus.length > 1 ? 32 : 42, titleSize: 24, max: menus.length > 1 ? 5 : 7 });
-  txt('v1.0', VW - 14, VH - 12, 11, 'rgba(255,255,255,0.25)', 'right');
+  txt('v' + GAME_VERSION, VW - 14, VH - 12, 12, 'rgba(255,255,255,0.4)', 'right');
 }
 
 // ----- Spielstände -----
@@ -571,7 +571,7 @@ function pauseMenu() {
       { label: () => L().abilT, act: () => { menus = []; overlay = 'abil'; }, hide: () => !!echoRun },
       { label: () => L().bestT, act: () => { menus = []; overlay = 'best'; ovSel = 0; ovScroll = 0; }, hide: () => !!echoRun },
       { label: () => L().settings, act: () => pushMenu(settingsMenu()) },
-      { label: () => L().controls, act: () => { overlay = 'binds'; ovSel = 0; ovCol = 0; } },
+      { label: () => L().controls, act: () => { overlay = 'binds'; ovSel = 0; ovCol = lastDevice === 'pad' ? 2 : 0; } },
       { label: () => echoRun ? L().leaveEcho : L().quitTitle, act: () => { if (!echoRun) saveGame(); toTitle(); } }
     ], back: () => { menus = []; }
   };

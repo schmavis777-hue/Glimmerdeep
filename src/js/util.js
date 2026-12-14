@@ -65,5 +65,6 @@ function saveSet() {
   if (typeof applyVol === 'function') applyVol();
 }
 const IS_DESKTOP = !!window.desktop;
+const GAME_VERSION = (window.desktop && window.desktop.version) || '1.3.0';
 const SERIF = 'Georgia, "Palatino Linotype", "Book Antiqua", serif';
 const SANS = '"Segoe UI", system-ui, sans-serif';

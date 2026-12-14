@@ -38,16 +38,18 @@ function padLabel(i) { return i === undefined ? '—' : (PAD_NAMES[i] || 'B' + i
 
 // Belegung aufnehmen
 let bindCapture = null; // { action, col }
+let lastDevice = 'kb';
 const kh = {}, kp = {};
 let gpPrev = {}, gpRawPrev = [], anyKey = false;
 const inp = { h: {}, p: {} };
 
 addEventListener('keydown', e => {
-  anyKey = true;
+  anyKey = true; lastDevice = 'kb';
   initAudio();
   if (e.code === 'F11' || e.code === 'F12') return;
   if (bindCapture) {
     e.preventDefault();
+    if (e.repeat) return;
     if (bindCapture.col < 2) {
       if (e.code !== 'Escape' || bindCapture.action === 'pause') {
         if (e.code === 'Escape' && bindCapture.action !== 'pause') { bindCapture = null; return; }
@@ -87,6 +89,14 @@ function pollInput() {
     if (ay < -0.5 || b(12)) gh.up = 1;
     if (ay > 0.5 || b(13)) gh.down = 1;
     for (const a in SET.pad) for (const i of SET.pad[a]) if (b(i)) gh[a] = 1;
+  }
+  if (raw.some((v, i) => v && !gpRawPrev[i])) lastDevice = 'pad';
+  // Tastatur-Aufnahme mit einem Controller-Knopf abbrechen
+  if (bindCapture && bindCapture.col < 2 && raw.some((v, i) => v && !gpRawPrev[i])) {
+    bindCapture = null; gpRawPrev = raw; gpPrev = gh;
+    for (const a2 of ACTIONS) { inp.h[a2] = false; inp.p[a2] = false; }
+    inp.p.confirm = inp.p.back = false;
+    return;
   }
   if (bindCapture && bindCapture.col === 2) {
     for (let i = 0; i < raw.length; i++) if (raw[i] && !gpRawPrev[i] && i < 12) {
